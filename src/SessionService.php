@@ -20,6 +20,8 @@ class SessionService
 
     private readonly string $scope;
 
+    private readonly ?string $logoutRedirectUri;
+
     public function __construct()
     {
         $config = config('sessionservice.connection');
@@ -30,6 +32,7 @@ class SessionService
         $this->baseUrl = rtrim($config['base_url'], '/');
         $this->redirectUri = $config['redirect_uri'];
         $this->scope = $config['scope'];
+        $this->logoutRedirectUri = $config['logout_redirect_uri'] ?? null;
     }
 
     public function getLoginUrl(): string
@@ -42,7 +45,7 @@ class SessionService
     public function getLogoutUrl(): string
     {
         return $this->baseUrl . '/session/auth/logout?' . http_build_query([
-            'redirect_uri' => $this->redirectUri,
+            'redirect_uri' => $this->logoutRedirectUri ?: route('sessionservice.logout-callback'),
         ]);
     }
 

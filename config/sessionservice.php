@@ -18,6 +18,8 @@ return [
 
         'base_url' => env('SESSION_SERVICE_BASE_URL'),
         'redirect_uri' => env('SESSION_SERVICE_REDIRECT_URL'),
+        // null = URL of the "logout_callback" route
+        'logout_redirect_uri' => env('SESSION_SERVICE_LOGOUT_REDIRECT_URL'),
         'scope' => env('SESSION_SERVICE_SCOPE'),
     ],
 
@@ -27,7 +29,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | Paths are relative to the /sessionservice prefix.
-    | The callback route must match the configured redirect_uri.
+    | The callback route must match the configured redirect_uri, the
+    | logout_callback route the logout_redirect_uri (if set).
+    | after_logout: redirect target after the Session Service logout.
     |
     */
 
@@ -35,7 +39,9 @@ return [
         'login' => '/login',
         'callback' => '/callback',
         'logout' => '/logout',
+        'logout_callback' => '/logout/callback',
         'home' => '/',
+        'after_logout' => '/',
     ],
 
     /*

@@ -21,6 +21,7 @@ SESSION_SERVICE_CLIENT_ID=
 SESSION_SERVICE_CLIENT_SECRET=
 SESSION_SERVICE_BASE_URL=      # e.g. https://session.domain.com
 SESSION_SERVICE_REDIRECT_URL=  # Callback URL of your app, e.g. https://your-app.com/sessionservice/callback
+SESSION_SERVICE_LOGOUT_REDIRECT_URL=  # Optional, default: https://your-app.com/sessionservice/logout/callback
 SESSION_SERVICE_SCOPE=         # e.g. api://{session-service-client-id}/.default
 ```
 
@@ -29,8 +30,10 @@ SESSION_SERVICE_SCOPE=         # e.g. api://{session-service-client-id}/.default
 php artisan vendor:publish --tag=sessionservice-config
 ```
 
-The config also contains the route paths (`callback`, `logout`) and the fallback redirect target after login (`home`).
+The config also contains the route paths (`callback`, `logout`, `logout_callback`) and the redirect targets after login (`home`) and logout (`after_logout`).
 All package routes are prefixed with `/sessionservice`. The resulting callback path must match `SESSION_SERVICE_REDIRECT_URL`.
+
+> Both the login redirect URL (`/sessionservice/callback`) and the logout redirect URL (`/sessionservice/logout/callback`) must be registered in the Session Service allowlist.
 
 ## Usage
 ### Protect routes
@@ -60,6 +63,7 @@ Route::get('/dashboard', Dashboard::class)->middleware(EnsureSessionServiceAuthe
 | GET    | `/sessionservice/login`    | `sessionservice.login`    | Top-level redirect to the Session Service login; `?return=` URL is used after login if its origin is allowed |
 | GET    | `/sessionservice/callback` | `sessionservice.callback` | Exchanges the code, finds/creates the user by OAuth ID or email and logs in |
 | POST   | `/sessionservice/logout`   | `sessionservice.logout`   | Logs out locally and redirects to the Session Service logout                |
+| GET    | `/sessionservice/logout/callback` | `sessionservice.logout-callback` | Return target of the Session Service logout; ends a remaining local session and redirects to `after_logout` |
 
 ### XHR / fetch requests (CORS)
 A redirect to the Session Service can't be followed by XHR/fetch (CORS error). For such requests the middleware therefore does not redirect:

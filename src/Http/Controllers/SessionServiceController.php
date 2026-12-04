@@ -80,6 +80,23 @@ class SessionServiceController
 
     public function logout(Request $request, SessionService $service): RedirectResponse
     {
+        $this->logoutLocally($request);
+
+        return redirect($service->getLogoutUrl());
+    }
+
+    /** Return target of the Session Service logout; ends a still existing local session (e.g. logout via plain link). */
+    public function logoutCallback(Request $request): RedirectResponse
+    {
+        if (Auth::check()) {
+            $this->logoutLocally($request);
+        }
+
+        return redirect(config('sessionservice.routes.after_logout') ?? config('sessionservice.routes.home'));
+    }
+
+    private function logoutLocally(Request $request): void
+    {
         $user = Auth::user();
 
         try {
@@ -93,8 +110,6 @@ class SessionServiceController
         }
 
         event(new LogoutSucceeded($user));
-
-        return redirect($service->getLogoutUrl());
     }
 
     private function isAllowedReturnUrl(string $url): bool
